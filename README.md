@@ -1,33 +1,56 @@
-# Nonogram
-solver for nonogram
-https://en.wikipedia.org/wiki/Nonogram
+# Nonogram solver
 
-This program operates with multiple arrays:
+A Python solver for [nonograms](https://en.wikipedia.org/wiki/Nonogram) (also called Griddlers or Paint by Numbers):
+logic puzzles where you paint cells in a grid so that the painted blocks in each row and column match the given clues.
 
-    1) Solution matrix in format of numpy array. The final nonogram is displayed here.
-      "#" represents painted cells and "." empty cells (spaces between packs of painted cells).
-      Only 100% known cell are painted here as "#" or ".". Rest has column index
-      
-    2) 2 arrays for rows and columns instructions. Both in format of list of list of int.
-      Instruction lines has different length. Rows and Columns instructions are in same format,
-      although columns instruction are usually vertical.
-      
-    3) List of 2D numpy arrays of all solutions for all lines (row or column).
-      Each element of the list is all possible solutions for single line.
-      Each row of 2D array is one of possible solution for the same line.
-      
-    4) List of all combinations, how to insert extra spaces to positions.
-     For example [2,0,4,0,0], 2 spaces on 0th position and 4 spaces to 2nd position
-     
-     
-     
-Program steps:
+## How it works
 
-    1) Reads instruction and picture dimensions from the file.
-    2) Create empty matrix of given size.
-    3) Fill the overlapping instruction to the matrix. 
-    4) Create list of all possibilities, how to paint each row and column in the matrix.
-    5) If any element is the same in all possibilities, only one solution is possible for the element.
-       Program copy the element to the matrix.
-    6) Program deletes all possibilities, which are in conflict with partly solved matrix.
-    7) Repeat step 5) and 6) till nonogram is solved.
+1. Reads the puzzle size and the row and column clues from a text file.
+2. Paints the cells that must be filled in any case, where a block is long enough to overlap with itself
+   in every possible position.
+3. Generates all possible ways to paint each row and column that match its clues.
+4. Repeats until the grid stops changing:
+   - if a cell has the same value in every remaining possibility of its row or column, it is fixed in the grid,
+   - possibilities that conflict with the cells already fixed are removed.
+5. Prints the picture and checks it against all the clues.
+
+The solver works with NumPy arrays: one matrix for the grid and, for every line, a 2D array of its
+remaining possibilities (one row per possibility).
+
+## Run
+
+```bash
+pip install numpy
+python main.py
+```
+
+The input file is set in `main.py` (`input_file = "instruction3.txt"`).
+
+## Input format
+
+```
+rows 15
+3,3
+9
+...
+
+columns 15
+2,1
+...
+```
+
+`rows N` and `columns N` give the grid size. Each of the following N lines holds the clues of one row
+(or column), separated by commas. Rows are listed top to bottom and columns left to right.
+
+## Example puzzles
+
+| File | Rows × columns |
+|---|---|
+| `instruction1.txt` | 15 × 15 |
+| `instruction2.txt` | 15 × 20 |
+| `instruction3.txt` | 20 × 20 |
+| `instruction4.txt` | 25 × 50 |
+| `instruction5.txt` | 40 × 25 |
+
+The solver generates every possibility for every line up front, so the larger puzzles
+(`instruction4.txt`, `instruction5.txt`) need a lot of time and memory.
